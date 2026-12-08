@@ -48,7 +48,7 @@ const D={"PRABHAS":"Baahubali 2:8.2,Baahubali:8.0,Mirchi:7.2,Darling:7.0,Chatrap
 "ADIVI SESH":"Goodachari:8.2,Kshanam:8.1,Major:8.1,Evaru:7.8,HIT 2:7.6,Rudramadevi:6.4,Run Raja Run:7.2,Panjaa:5.6,Kiss:6.3,Ami Thumi:6.8"};
 const MOV={};for(const h in D)MOV[h]=D[h].split(",").map(s=>{const i=s.lastIndexOf(":");return{t:s.slice(0,i),r:+s.slice(i+1)}});
 const $=document.getElementById("app");
-const fm=l=>l>=100?(l/100).toFixed(l%100?2:0).replace(/\.?0+$/,"")+" Cr":l+" L";
+const fm=l=>l>=100?+(l/100).toFixed(2)+" Cr":l+" L";
 let S;
 const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function home(){S={ph:0,pl:[{name:"Player 1",hero:null,purse:1000,won:[]},{name:"Player 2",hero:null,purse:1000,won:[]}]};
