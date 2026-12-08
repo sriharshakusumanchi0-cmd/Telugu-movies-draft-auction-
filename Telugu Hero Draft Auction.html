@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Telugu Hero Draft Auction</title>
+<meta name="claude:search" content="A two-player Telugu movie auction game. Each player picks a Telugu hero, then bids on 15 random movies with a 10 crore purse. The winner is whoever's won movies have the higher average IMDb rating. Looks like an IPL-style auction.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fff7ed;--card:#fff;--tx:#1f1720;--mu:#6b5b66;--p1:#d9480f;--p2:#1971c2;--ac:#e8590c;--ok:#2f9e44}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17121a;--card:#241c28;--tx:#f5eef6;--mu:#a999b0;--p1:#ff8a4c;--p2:#5aa9f5;--ac:#ffa94d;--ok:#69db7c}}
+:root[data-theme="dark"]{--bg:#17121a;--card:#241c28;--tx:#f5eef6;--mu:#a999b0;--p1:#ff8a4c;--p2:#5aa9f5;--ac:#ffa94d;--ok:#69db7c}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+#app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+h1,h2{margin:0}.c{text-align:center}.pad{padding:16px;overflow:auto}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.hero{padding:14px 8px;border-radius:12px;border:2px solid var(--mu);background:var(--card);color:var(--tx);font-weight:700;font-size:15px}
+.hero:disabled{opacity:.35}
+button{font:inherit;cursor:pointer}
+.big{padding:14px 22px;border:0;border-radius:12px;background:var(--ac);color:#fff;font-weight:800;font-size:16px;margin-top:16px}
+.pl{flex:1;padding:10px 14px;display:flex;flex-direction:column;justify-content:center;gap:8px;border:3px solid transparent}
+.pl.p1{background:color-mix(in srgb,var(--p1) 14%,var(--bg))}.pl.p2{background:color-mix(in srgb,var(--p2) 14%,var(--bg))}
+.pl.lead{border-color:var(--ok)}
+.top{display:flex;justify-content:space-between;align-items:baseline;font-weight:800}
+.pl.p1 .nm{color:var(--p1)}.pl.p2 .nm{color:var(--p2)}
+.sub{font-size:13px;color:var(--mu)}
+.btns{display:flex;gap:8px}
+.btns button{flex:1;padding:14px 4px;border:0;border-radius:10px;font-weight:800;color:#fff;font-size:15px}
+.p1 .btns button{background:var(--p1)}.p2 .btns button{background:var(--p2)}
+.btns .sk{flex:.8;background:var(--mu)!important}
+.btns button:disabled{opacity:.3}.btns .sk.on{outline:3px solid var(--ok)}
+.mid{padding:12px 16px;text-align:center;background:var(--card)}
+.mt{font-size:24px;font-weight:900}.bid{font-size:30px;font-weight:900;color:var(--ac)}
+.bar{height:8px;background:color-mix(in srgb,var(--mu) 30%,transparent);border-radius:4px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--ac);width:100%}
+.msg{min-height:20px;font-weight:700;font-size:14px}
+.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid color-mix(in srgb,var(--mu) 30%,transparent);font-size:14px}
+.res{background:var(--card);border-radius:14px;padding:14px;margin-top:12px}
+.win{font-size:26px;font-weight:900;color:var(--ok)}
+</style></head><body><div id="app"></div>
+<script>
+const D={"PRABHAS":"Baahubali 2:8.2,Baahubali:8.0,Mirchi:7.2,Darling:7.0,Chatrapathi:7.2,Varsham:6.9,Mr. Perfect:7.2,Salaar:6.5,Kalki 2898 AD:7.0,Radhe Shyam:5.2,Saaho:5.0,Adipurush:2.7",
+"PAWANKALYAN":"Gabbar Singh:7.4,Attarintiki Daredi:7.3,Thammudu:7.4,Kushi:7.7,Tholi Prema:8.0,Jalsa:7.1,Gudumba Shankar:7.1,Vakeel Saab:7.2,Bheemla Nayak:6.9,Johnny:5.5,Agnyaathavaasi:3.8,Sardaar Gabbar Singh:3.8",
+"RAMCHARAN":"Rangasthalam:8.2,RRR:7.8,Magadheera:7.7,Dhruva:7.8,Yevadu:7.0,Racha:6.2,Naayak:5.9,Govindudu Andarivadele:6.1,Bruce Lee:5.0,Vinaya Vidheya Rama:4.9,Acharya:4.0,Game Changer:5.2",
+"NTR":"Simhadri:7.9,Temper:7.5,Janatha Garage:7.3,Aravinda Sametha:7.5,RRR:7.8,Student No.1:7.2,Yamadonga:7.1,Nannaku Prematho:7.1,Jai Lava Kusa:7.2,Adhurs:6.6,Baadshah:5.3,Devara:5.6",
+"ALLU ARJUN":"Pushpa:7.6,Pushpa 2:6.2,Ala Vaikunthapurramuloo:7.3,Arya:7.3,Arya 2:7.1,Vedam:8.1,Race Gurram:7.1,Julayi:7.4,Sarrainodu:6.4,DJ:6.1,Badrinath:5.5,Naa Peru Surya:6.5",
+"MAHESH BABU":"Athadu:8.4,Pokiri:7.8,Okkadu:7.4,Dookudu:7.4,1 Nenokkadine:7.6,Srimanthudu:7.2,Bharat Ane Nenu:7.2,Maharshi:7.3,Sarileru Neekevvaru:6.1,Sarkaru Vaari Paata:5.9,Guntur Kaaram:4.9,Khaleja:7.5",
+"NANI":"Eega:7.7,Jersey:8.5,Hi Nanna:8.0,Bhale Bhale Magadivoy:7.5,Ninnu Kori:7.4,Shyam Singha Roy:7.4,Ante Sundaraniki:7.0,Dasara:7.0,Yevade Subramanyam:8.1,MCA:6.0,Gang Leader:6.7,Saripodhaa Sanivaaram:6.3",
+"VIJAY DEVARAKONDA":"Arjun Reddy:8.1,Pelli Choopulu:8.1,Geetha Govindam:7.7,Dear Comrade:7.0,Taxiwaala:6.5,Kushi:6.0,Yevade Subramanyam:8.1,Nota:5.5,World Famous Lover:4.9,Family Star:5.1,Liger:1.8,Dwaraka:5.0",
+"RAM POTHINENI":"Jagadam:7.3,Nenu Sailaja:7.2,Ready:6.5,Devadasu:6.5,iSmart Shankar:6.2,Red:6.0,Pandaga Chesko:6.3,Kandireega:5.6,Hyper:5.4,The Warriorr:5.1,Skanda:4.5,Double iSmart:4.1",
+"ADIVI SESH":"Goodachari:8.2,Kshanam:8.1,Major:8.1,Evaru:7.8,HIT 2:7.6,Rudramadevi:6.4,Run Raja Run:7.2,Panjaa:5.6,Kiss:6.3,Ami Thumi:6.8"};
+const MOV={};for(const h in D)MOV[h]=D[h].split(",").map(s=>{const i=s.lastIndexOf(":");return{t:s.slice(0,i),r:+s.slice(i+1)}});
+const $=document.getElementById("app");
+const fm=l=>l>=100?(l/100).toFixed(l%100?2:0).replace(/\.?0+$/,"")+" Cr":l+" L";
+let S;
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function home(){S={ph:0,pl:[{name:"Player 1",hero:null,purse:1000,won:[]},{name:"Player 2",hero:null,purse:1000,won:[]}]};
+$.innerHTML=`<div class="pad c"><h1>🎬 Telugu Hero Draft</h1><p class="sub">Enter player names</p><input id="n1" maxlength=15 placeholder="Player 1 name" style="width:100%;padding:14px;margin-top:14px;border-radius:10px;border:2px solid var(--p1);background:var(--card);color:var(--tx);font:inherit"><input id="n2" maxlength=15 placeholder="Player 2 name" style="width:100%;padding:14px;margin-top:10px;border-radius:10px;border:2px solid var(--p2);background:var(--card);color:var(--tx);font:inherit"><button class="big" onclick="go()">Continue</button></div>`}
+function go(){["n1","n2"].forEach((id,i)=>{const v=document.getElementById(id).value.trim();if(v)S.pl[i].name=esc(v)});pick()}
+function pick(){
+const taken=S.pl.map(p=>p.hero);
+$.innerHTML=`<div class="pad c"><h1>🎬 Telugu Hero Draft</h1><p class="sub">${S.pl[S.ph].name}, choose your hero</p><div class="grid">${Object.keys(D).map(h=>`<button class="hero" ${taken.includes(h)?"disabled":""} onclick="sel('${h}')">${h}</button>`).join("")}</div></div>`}
+function sel(h){S.pl[S.ph].hero=h;if(S.ph==0){S.ph=1;pick()}else ready()}
+function ready(){
+let pool=[...MOV[S.pl[0].hero],...MOV[S.pl[1].hero]];
+const seen={};pool=pool.filter(m=>!seen[m.t]&&(seen[m.t]=1));
+pool.sort(()=>Math.random()-.5);S.q=pool.slice(0,15);S.i=-1;
+$.innerHTML=`<div class="pad c"><h1>Ready!</h1><p>${S.pl[0].name}: <b>${S.pl[0].hero}</b><br>${S.pl[1].name}: <b>${S.pl[1].hero}</b></p><p class="sub">15 random movies · Base 25 L · Purse 10 Cr each<br>Bid +25 L / +50 L / +1 Cr · 10 sec timer · Max 10 movies each<br>Highest average IMDb wins</p><button class="big" onclick="next()">Start Auction</button></div>`}
+const full=p=>S.pl[p].won.length>=10;
+function next(){S.i++;if(S.i>=15||(full(0)&&full(1)))return end();S.cur=0;S.lead=-1;S.sk=[full(0)?1:0,full(1)?1:0];S.t=10;S.msg="";S.lock=0;draw();clearInterval(S.iv);S.iv=setInterval(tick,100)}
+function tick(){if(S.lock)return;S.t-=.1;if(S.t<=0)return close();const b=document.getElementById("tb");if(b)b.style.width=S.t*10+"%";const x=document.getElementById("tt");if(x)x.textContent=Math.ceil(S.t)+"s"}
+function bid(p,r){if(S.lock||S.lead==p||full(p))return;const a=S.lead<0?r:S.cur+r;if(a>S.pl[p].purse)return;S.cur=a;S.lead=p;S.t=10;S.sk=[full(0)?1:0,full(1)?1:0];draw()}
+function skip(p){if(S.lock)return;S.sk[p]=1;if(S.sk[0]&&S.sk[1])return close();draw()}
+function close(){S.lock=1;if(S.lead<0)S.msg="Unsold ❌";else{const p=S.pl[S.lead];p.purse-=S.cur;p.won.push(S.q[S.i]);S.msg=`SOLD to ${p.name} for ${fm(S.cur)} ✅`}draw();setTimeout(next,1800)}
+function panel(p){const P=S.pl[p],n=p+1,can=r=>S.lock||S.lead==p||full(p)||(S.lead<0?r:S.cur+r)>P.purse;
+return`<div class="pl p${n} ${S.lead==p?"lead":""}"><div class="top"><span class="nm">${P.name} · ${P.hero}</span><span>${fm(P.purse)}</span></div><div class="sub">Won ${P.won.length}/10 slots${full(p)?" · FULL":""}${S.lead==p?" · 🔥 LEADING":""}</div><div class="btns">${[25,50,100].map(r=>`<button ${can(r)?"disabled":""} onclick="bid(${p},${r})">+${fm(r)}</button>`).join("")}<button class="sk ${S.sk[p]?"on":""}" ${S.lock?"disabled":""} onclick="skip(${p})">Skip</button></div></div>`}
+function draw(){const m=S.q[S.i];
+$.innerHTML=`${panel(0)}<div class="mid"><div class="sub">Movie ${S.i+1} / 15</div><div class="mt">${m.t}</div><div class="sub">⭐ IMDb ${m.r.toFixed(1)}</div><div class="bid">${S.lead<0?"Base 25 L":fm(S.cur)}</div><div class="sub">${S.lead<0?"No bids yet":S.pl[S.lead].name+" leads"} · <span id="tt">${Math.ceil(S.t)}s</span></div><div class="bar"><i id="tb" style="width:${S.t*10}%"></i></div><div class="msg">${S.msg}</div></div>${panel(1)}`}
+function end(){clearInterval(S.iv);
+const av=p=>p.won.length?p.won.reduce((a,m)=>a+m.r,0)/p.won.length:0,a=S.pl.map(av);
+const w=a[0]==a[1]?"It's a tie! 🤝":`🏆 ${S.pl[a[0]>a[1]?0:1].name} wins!`;
+$.innerHTML=`<div class="pad c"><div class="win">${w}</div>${S.pl.map((p,i)=>`<div class="res"><b>${p.name} · ${p.hero}</b><div class="bid">⭐ ${a[i].toFixed(2)} avg</div><div class="sub">Left: ${fm(p.purse)}</div>${p.won.map(m=>`<div class="row"><span>${m.t}</span><span>${m.r.toFixed(1)}</span></div>`).join("")||'<div class="sub">No movies won</div>'}</div>`).join("")}<button class="big" onclick="home()">Play Again</button></div>`}
+home();
+</script></body></html>
